@@ -1,0 +1,227 @@
+---
+import DarkModeToggle from './DarkModeToggle.astro';
+
+interface Props {
+  currentPage?: string;
+}
+
+const { currentPage } = Astro.props;
+---
+
+<nav class="bg-white/95 dark:bg-[#1a1a1a]/95 backdrop-blur-sm text-gray-900 dark:text-white shadow-sm sticky top-0 z-50 border-b border-gray-200 dark:border-[#3A3A3A]">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="flex justify-between items-center h-20">
+      <!-- Logo/Brand -->
+      <div class="flex-shrink-0">
+        <a href="/" class="group flex items-center gap-2.5 transition-opacity duration-300 hover:opacity-70">
+          <svg class="w-8 h-8 text-[#C9A961]" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M10.8 3.9L2.1 10.3c-.3.2-.4.5-.4.8v9.4c0 .8.6 1.4 1.4 1.4h5.7c.8 0 1.4-.6 1.4-1.4v-5.7c0-.8.6-1.4 1.4-1.4h2.8c.8 0 1.4.6 1.4 1.4v5.7c0 .8.6 1.4 1.4 1.4h5.7c.8 0 1.4-.6 1.4-1.4v-9.4c0-.3-.1-.6-.4-.8L13.2 3.9c-.7-.5-1.6-.5-2.4 0z"/>
+          </svg>
+          <div class="flex flex-col leading-none">
+            <span class="font-serif text-xl font-semibold tracking-tight text-gray-900 dark:text-white">ESTATE</span>
+            <span class="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-widest font-light">Premium Properties</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <div class="hidden md:flex items-center gap-1">
+        <a
+          href="/"
+          class={`px-5 py-2 font-medium text-sm tracking-wide transition-all duration-300 ${
+            currentPage === 'index'
+              ? 'text-[#C9A961] border-b-2 border-[#C9A961]'
+              : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
+          }`}
+        >
+          HOME
+        </a>
+        <a
+          href="/#listings"
+          class="px-5 py-2 font-medium text-sm tracking-wide transition-all duration-300 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+        >
+          PROPERTIES
+        </a>
+        <a
+          href="/about"
+          class={`px-5 py-2 font-medium text-sm tracking-wide transition-all duration-300 ${
+            currentPage === 'about'
+              ? 'text-[#C9A961] border-b-2 border-[#C9A961]'
+              : 'text-[#4A4A4A] dark:text-gray-300 hover:text-[#2B2B2B] dark:hover:text-white'
+          }`}
+        >
+          ABOUT
+        </a>
+        <a
+          href="/faq"
+          class={`px-5 py-2 font-medium text-sm tracking-wide transition-all duration-300 ${
+            currentPage === 'faq'
+              ? 'text-[#C9A961] border-b-2 border-[#C9A961]'
+              : 'text-[#4A4A4A] dark:text-gray-300 hover:text-[#2B2B2B] dark:hover:text-white'
+          }`}
+        >
+          FAQ
+        </a>
+        <a
+          href="/favorites"
+          class={`px-5 py-2 font-medium text-sm tracking-wide transition-all duration-300 relative ${
+            currentPage === 'favorites'
+              ? 'text-[#C9A961] border-b-2 border-[#C9A961]'
+              : 'text-[#4A4A4A] dark:text-gray-300 hover:text-[#2B2B2B] dark:hover:text-white'
+          }`}
+        >
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>
+            FAVORITES
+          </span>
+          <span id="favorites-badge-desktop" class="hidden absolute -top-1 -right-1 bg-[#C9A961] text-[#2B2B2B] text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+        </a>
+        <a
+          href="mailto:info@yourdomain.com"
+          class="ml-3 px-6 py-2.5 bg-[#C9A961] text-[#2B2B2B] font-medium text-sm tracking-wide transition-all duration-300 hover:bg-[#A68B4D] hover:shadow-md"
+        >
+          CONTACT
+        </a>
+        
+        <!-- Dark Mode Toggle -->
+        <div class="ml-2">
+          <DarkModeToggle />
+        </div>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button
+        id="mobile-menu-button"
+        class="md:hidden p-2 text-[#4A4A4A] dark:text-gray-300 hover:text-[#C9A961] transition-colors"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          <path class="close-icon hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="hidden md:hidden border-t border-[#E5E1DA] dark:border-[#3A3A3A] bg-white dark:bg-[#1a1a1a]" role="navigation" aria-label="Mobile navigation">
+    <div class="px-6 py-4 space-y-3">
+      <a
+        href="/"
+        class={`block px-4 py-2.5 font-medium text-sm tracking-wide transition-all duration-300 ${
+          currentPage === 'index'
+            ? 'bg-[#F5F3EF] dark:bg-[#2a2a2a] text-[#C9A961]'
+            : 'text-[#4A4A4A] dark:text-gray-300 hover:bg-[#F5F3EF] dark:hover:bg-[#2a2a2a] hover:text-[#2B2B2B] dark:hover:text-white'
+        }`}
+      >
+        HOME
+      </a>
+      <a
+        href="/#listings"
+        class="block px-4 py-2.5 font-medium text-sm tracking-wide transition-all duration-300 text-[#4A4A4A] dark:text-gray-300 hover:bg-[#F5F3EF] dark:hover:bg-[#2a2a2a] hover:text-[#2B2B2B] dark:hover:text-white"
+      >
+        PROPERTIES
+      </a>
+      <a
+        href="/about"
+        class={`block px-4 py-2.5 font-medium text-sm tracking-wide transition-all duration-300 ${
+          currentPage === 'about'
+            ? 'bg-[#F5F3EF] dark:bg-[#2a2a2a] text-[#C9A961]'
+            : 'text-[#4A4A4A] dark:text-gray-300 hover:bg-[#F5F3EF] dark:hover:bg-[#2a2a2a] hover:text-[#2B2B2B] dark:hover:text-white'
+        }`}
+      >
+        ABOUT
+      </a>
+      <a
+        href="/faq"
+        class={`block px-4 py-2.5 font-medium text-sm tracking-wide transition-all duration-300 ${
+          currentPage === 'faq'
+            ? 'bg-[#F5F3EF] dark:bg-[#2a2a2a] text-[#C9A961]'
+            : 'text-[#4A4A4A] dark:text-gray-300 hover:bg-[#F5F3EF] dark:hover:bg-[#2a2a2a] hover:text-[#2B2B2B] dark:hover:text-white'
+        }`}
+      >
+        FAQ
+      </a>
+      <a
+        href="/favorites"
+        class={`block px-4 py-2.5 font-medium text-sm tracking-wide transition-all duration-300 relative ${
+          currentPage === 'favorites'
+            ? 'bg-[#F5F3EF] dark:bg-[#2a2a2a] text-[#C9A961]'
+            : 'text-[#4A4A4A] dark:text-gray-300 hover:bg-[#F5F3EF] dark:hover:bg-[#2a2a2a] hover:text-[#2B2B2B] dark:hover:text-white'
+        }`}
+      >
+        <span class="flex items-center justify-between">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>
+            FAVORITES
+          </span>
+          <span id="favorites-badge-mobile" class="hidden bg-[#C9A961] text-[#2B2B2B] text-xs font-bold rounded-full px-2 py-0.5">0</span>
+        </span>
+      </a>
+      <a
+        href="mailto:info@yourdomain.com"
+        class="block px-4 py-2.5 bg-[#C9A961] text-[#2B2B2B] font-medium text-sm tracking-wide text-center transition-all duration-300 hover:bg-[#A68B4D]"
+      >
+        CONTACT
+      </a>      
+      <!-- Dark Mode Toggle for Mobile -->
+      <div class="px-4 py-3 border-t border-[#E5E1DA] dark:border-[#3A3A3A] flex items-center justify-between">
+        <span class="text-sm font-medium text-[#4A4A4A] dark:text-[#8B8B8B] tracking-wide">THEME</span>
+        <DarkModeToggle />
+      </div>    </div>
+  </div>
+</nav>
+
+<script>
+  const menuButton = document.getElementById('mobile-menu-button');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const menuIcon = document.querySelector('.menu-icon');
+  const closeIcon = document.querySelector('.close-icon');
+
+  menuButton?.addEventListener('click', () => {
+    const isExpanded = mobileMenu?.classList.contains('hidden') ? 'false' : 'true';
+    menuButton.setAttribute('aria-expanded', isExpanded === 'false' ? 'true' : 'false');
+    mobileMenu?.classList.toggle('hidden');
+    menuIcon?.classList.toggle('hidden');
+    closeIcon?.classList.toggle('hidden');
+  });
+
+  // Close menu when clicking on a link
+  mobileMenu?.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileMenu?.classList.add('hidden');
+      menuIcon?.classList.remove('hidden');
+      closeIcon?.classList.add('hidden');
+    });
+  });
+
+  // Update favorites badge
+  function updateFavoritesBadge() {
+    const FAVORITES_KEY = 'estate_favorites';
+    const stored = localStorage.getItem(FAVORITES_KEY);
+    const favorites = stored ? JSON.parse(stored) : [];
+    const  count = favorites.length;
+
+    const badgeDesktop = document.getElementById('favorites-badge-desktop');
+    const badgeMobile = document.getElementById('favorites-badge-mobile');
+
+    [badgeDesktop, badgeMobile].forEach(badge => {
+      if (badge) {
+        badge.textContent = count.toString();
+        if (count > 0) {
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+    });
+  }
+
+  // Update on page load
+  document.addEventListener('astro:page-load', updateFavoritesBadge);
+
+  // Update when favorites change
+  window.addEventListener('favoritesUpdated', updateFavoritesBadge);
+</script>

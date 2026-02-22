@@ -1,0 +1,165 @@
+---
+interface Props {
+  propertySlug: string;
+  propertyTitle: string;
+  variant?: 'icon' | 'full';
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { propertySlug, propertyTitle, variant = 'icon', size = 'md' } = Astro.props;
+
+const sizeClasses = {
+  sm: 'w-8 h-8',
+  md: 'w-10 h-10',
+  lg: 'w-12 h-12'
+};
+
+const iconSizes = {
+  sm: 'w-4 h-4',
+  md: 'w-5 h-5',
+  lg: 'w-6 h-6'
+};
+---
+
+{variant === 'icon' ? (
+  <button
+    type="button"
+    class={`favorite-btn ${sizeClasses[size]} flex items-center justify-center bg-white/90 backdrop-blur-sm border border-[#E5E1DA] hover:border-[#C9A961] transition-all duration-300 group`}
+    data-slug={propertySlug}
+    aria-label={`Add ${propertyTitle} to favorites`}
+    title="Add to favorites"
+  >
+    <svg class={`${iconSizes[size]} transition-colors duration-300 favorite-icon`} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path class="heart-outline text-[#6B6B6B] group-hover:text-[#C9A961]" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+      <path class="heart-filled text-[#C9A961] hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+    </svg>
+  </button>
+) : (
+  <button
+    type="button"
+    class="favorite-btn flex items-center gap-2 px-6 py-3 bg-white border-2 border-[#E5E1DA] hover:border-[#C9A961] hover:bg-[#F5F3EF] transition-all duration-300 group"
+    data-slug={propertySlug}
+    aria-label={`Add ${propertyTitle} to favorites`}
+  >
+    <svg class="w-5 h-5 transition-colors duration-300 favorite-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path class="heart-outline text-[#6B6B6B] group-hover:text-[#C9A961]" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+      <path class="heart-filled text-[#C9A961] hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="currentColor" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+    </svg>
+    <span class="text-sm font-medium uppercase tracking-wide text-[#4A4A4A] group-hover:text-[#2B2B2B] favorite-text">Save</span>
+  </button>
+)}
+
+<script>
+  const FAVORITES_KEY = 'estate_favorites';
+
+  function getFavorites(): string[] {
+    const stored = localStorage.getItem(FAVORITES_KEY);
+    return stored ? JSON.parse(stored) : [];
+  }
+
+  function saveFavorites(favorites: string[]) {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+    // Dispatch event for other components to listen
+    window.dispatchEvent(new CustomEvent('favoritesUpdated', { detail: favorites }));
+  }
+
+  function toggleFavorite(slug: string): boolean {
+    const favorites = getFavorites();
+    const index = favorites.indexOf(slug);
+    
+    if (index > -1) {
+      favorites.splice(index, 1);
+      saveFavorites(favorites);
+      return false;
+    } else {
+      favorites.push(slug);
+      saveFavorites(favorites);
+      return true;
+    }
+  }
+
+  function updateButtonState(button: HTMLElement, isFavorite: boolean) {
+    const heartOutline = button.querySelector('.heart-outline');
+    const heartFilled = button.querySelector('.heart-filled');
+    const text = button.querySelector('.favorite-text');
+    
+    if (isFavorite) {
+      heartOutline?.classList.add('hidden');
+      heartFilled?.classList.remove('hidden');
+      if (text) text.textContent = 'Saved';
+      button.setAttribute('aria-label', button.getAttribute('aria-label')?.replace('Add', 'Remove') || '');
+      button.setAttribute('title', 'Remove from favorites');
+    } else {
+      heartOutline?.classList.remove('hidden');
+      heartFilled?.classList.add('hidden');
+      if (text) text.textContent = 'Save';
+      button.setAttribute('aria-label', button.getAttribute('aria-label')?.replace('Remove', 'Add') || '');
+      button.setAttribute('title', 'Add to favorites');
+    }
+  }
+
+  // Initialize all favorite buttons on page load
+  document.addEventListener('astro:page-load', () => {
+    const favorites = getFavorites();
+    const buttons = document.querySelectorAll('.favorite-btn');
+    
+    buttons.forEach((button) => {
+      const slug = (button as HTMLElement).dataset.slug;
+      if (!slug) return;
+      
+      const isFavorite = favorites.includes(slug);
+      updateButtonState(button as HTMLElement, isFavorite);
+      
+      button.addEventListener('click', () => {
+        const newState = toggleFavorite(slug);
+        updateButtonState(button as HTMLElement, newState);
+        
+        // Show toast notification
+        showToast(newState ? 'Property saved to favorites' : 'Property removed from favorites');
+      });
+    });
+  });
+
+  function showToast(message: string) {
+    // Remove existing toast if any
+    const existingToast = document.getElementById('favorites-toast');
+    if (existingToast) existingToast.remove();
+    
+    const toast = document.createElement('div');
+    toast.id = 'favorites-toast';
+    toast.className = 'fixed bottom-6 right-6 bg-[#2B2B2B] text-white px-6 py-3 shadow-lg z-50 animate-slide-up';
+    toast.innerHTML = `
+      <div class="flex items-center gap-3">
+        <svg class="w-5 h-5 text-[#C9A961]" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+        </svg>
+        <span class="text-sm font-light">${message}</span>
+      </div>
+    `;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(1rem)';
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+</script>
+
+<style>
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .animate-slide-up {
+    animation: slide-up 0.3s ease-out;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+</style>

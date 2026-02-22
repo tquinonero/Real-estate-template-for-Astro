@@ -1,0 +1,71 @@
+---
+import FavoritesButton from './FavoritesButton.astro';
+
+interface Props {
+  title: string;
+  subtitle: string;
+  content: string;
+  image?: string;
+  imageAlt?: string;
+  href?: string;
+  slug?: string;
+}
+
+const { title, subtitle, content, image, imageAlt = title, href, slug } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag href={href} class="group bg-white dark:bg-[#2B2B2B] border border-gray-200 dark:border-[#3A3A3A] overflow-hidden transition-all duration-500 hover:shadow-xl dark:hover:shadow-2xl dark:hover:shadow-[#C9A961]/10 hover:-translate-y-1 block">
+  <!-- Featured image with elegant overlay -->
+  {image && (
+    <div class="relative overflow-hidden aspect-[4/3]">
+      <img
+        src={image}
+        alt={imageAlt}
+        loading="lazy"
+        decoding="async"
+        class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#2B2B2B]/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+      
+      {/* Favorites button */}
+      {slug && (
+        <div class="favorite-button-wrapper absolute top-4 right-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <FavoritesButton propertySlug={slug} propertyTitle={title} size="md" />
+        </div>
+      )}
+    </div>
+  )}
+
+  <!-- Content -->
+  <div class="p-6 md:p-8">
+    <div class="flex items-center gap-2 mb-3">
+      <div class="w-8 h-px bg-[#C9A961]"></div>
+      <span class="text-[#C9A961] text-xs font-medium uppercase tracking-widest">{subtitle}</span>
+    </div>
+    
+    <h2 class="font-serif text-gray-900 dark:text-white text-2xl font-semibold mb-3 group-hover:text-[#C9A961] transition-colors duration-300">{title}</h2>
+    
+    <p class="text-gray-600 dark:text-[#B0B0B0] text-sm leading-relaxed mb-4">{content}</p>
+    
+    {href && (
+      <div class="flex items-center gap-2 text-[#C9A961] text-sm font-medium uppercase tracking-wide group-hover:gap-3 transition-all duration-300">
+        <span>View Details</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+      </div>
+    )}  </div>
+</Tag>
+
+<script>
+  // Prevent favorites button clicks from triggering card navigation
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll('.favorite-button-wrapper').forEach(wrapper => {
+      wrapper.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+    });
+  });
+</script>

@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/base.astro';
+import Hero from '../components/hero.astro';
+import Card from '../components/card.astro';
+import Testimonials from '../components/testimonials.astro';
+import PropertyFilter from '../components/PropertyFilter.astro';
+
+const properties = await getCollection('properties');
+
+const formatPrice = (price: number) =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(price);
+---
+
+<Base currentPage="index">
+  <Hero title="Discover Exceptional Properties" subtitle="Curated luxury real estate across premier locations. Your perfect home awaits." />
+  
+  <!-- Properties Section -->
+  <section id="listings" class="bg-gray-50 dark:bg-[#1a1a1a] py-20 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="text-center mb-12">
+        <p class="text-[#C9A961] text-xs font-medium uppercase tracking-[0.2em] mb-4">Featured Collection</p>
+        <h2 class="font-serif text-gray-900 dark:text-white text-4xl md:text-5xl font-semibold mb-4">Premium Properties</h2>
+        <div class="w-16 h-px bg-[#C9A961] mx-auto"></div>
+      </div>
+      
+      <!-- Filter Component -->
+      <PropertyFilter />
+      
+      <!-- Properties Grid -->
+      <div id="properties-grid" class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {properties.map((property) => (
+          <div 
+            class="property-card"
+            data-location={property.data.location.toLowerCase()}
+            data-type={property.data.type}
+            data-price={property.data.price}
+            data-beds={property.data.beds}
+            data-sqft={property.data.sqft}
+          >
+            <Card
+              title={property.data.title}
+              subtitle={`${property.data.location} · ${formatPrice(property.data.price)}`}
+              content={`${property.data.beds} bed · ${property.data.baths} bath · ${property.data.sqft.toLocaleString()} sqft`}
+              image={property.data.image}
+              href={`/properties/${property.slug}`}
+              slug={property.slug}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  
+  <Testimonials />
+</Base>

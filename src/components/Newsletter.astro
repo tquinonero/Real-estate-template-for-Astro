@@ -1,0 +1,91 @@
+---
+// Newsletter signup component
+---
+
+<section class="bg-gray-800 dark:bg-black py-16 border-y border-gray-700 dark:border-[#2B2B2B] transition-colors duration-300">
+  <div class="max-w-4xl mx-auto px-6 lg:px-8 text-center">
+    <div class="w-px h-12 bg-gradient-to-b from-transparent via-[#C9A961] to-transparent mx-auto mb-6"></div>
+    
+    <h2 class="font-serif text-white text-3xl md:text-4xl font-semibold mb-4">
+      Stay Informed
+    </h2>
+    
+    <div class="w-16 h-px bg-[#C9A961] mx-auto mb-6"></div>
+    
+    <p class="text-gray-400 dark:text-[#8B8B8B] text-lg mb-8 font-light max-w-2xl mx-auto">
+      Subscribe to receive exclusive property listings, market insights, and real estate news delivered to your inbox.
+    </p>
+    
+    <form id="newsletter-form" class="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
+      <input
+        type="email"
+        id="newsletter-email"
+        placeholder="Enter your email address"
+        required
+        class="flex-1 px-5 py-3.5 bg-gray-700 dark:bg-[#3A3A3A] border border-gray-600 dark:border-[#4A4A4A] text-white placeholder-gray-400 dark:placeholder-[#6B6B6B] focus:outline-none focus:border-[#C9A961] transition-colors text-sm"
+      />
+      <button
+        type="submit"
+        class="px-8 py-3.5 bg-[#C9A961] text-white font-medium text-sm tracking-widest uppercase transition-all duration-300 hover:bg-[#A68B4D] whitespace-nowrap"
+      >
+        Subscribe
+      </button>
+    </form>
+    
+    <div id="newsletter-message" class="mt-4 text-sm hidden"></div>
+    
+    <p class="text-[#6B6B6B] text-xs mt-6 font-light">
+      We respect your privacy. Unsubscribe at any time.
+    </p>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('newsletter-form') as HTMLFormElement;
+  const emailInput = document.getElementById('newsletter-email') as HTMLInputElement;
+  const message = document.getElementById('newsletter-message');
+  
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    if (!emailInput.value || !message) return;
+    
+    // Simple email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(emailInput.value)) {
+      message.textContent = 'Please enter a valid email address.';
+      message.className = 'mt-4 text-sm text-red-400';
+      message.classList.remove('hidden');
+      return;
+    }
+    
+    // In a real implementation, you would send this to your backend/email service
+    // For now, we'll just show a success message
+    message.textContent = 'Thank you for subscribing! Check your inbox for confirmation.';
+    message.className = 'mt-4 text-sm text-[#C9A961]';
+    message.classList.remove('hidden');
+    
+    // Clear the form
+    emailInput.value = '';
+    
+    // Hide message after 5 seconds
+    setTimeout(() => {
+      message.classList.add('hidden');
+    }, 5000);
+    
+    // Backend integration: Uncomment and configure for your email service
+    // Example implementations:
+    //
+    // Mailchimp:
+    // await fetch(`https://YOUR_DOMAIN.us1.list-manage.com/subscribe/post-json?u=YOUR_USER_ID&id=YOUR_LIST_ID&EMAIL=${encodeURIComponent(emailInput.value)}`, {
+    //   mode: 'no-cors'
+    // });
+    //
+    // Custom API:
+    // await fetch('/api/newsletter', {
+    //   method: 'POST',
+    //   headers: { 'Content-Type': 'application/json' },
+    //   body: JSON.stringify({ email: emailInput.value })
+    // });
+  });
+</script>

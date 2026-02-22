@@ -1,0 +1,198 @@
+---
+// This component will be enhanced with client-side filtering
+---
+
+<div class="bg-white dark:bg-[#2B2B2B] border border-gray-200 dark:border-[#3A3A3A] p-6 mb-12 transition-colors duration-300" role="search" aria-label="Property search filters">
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <!-- Search by location -->
+    <div>
+      <label for="location-filter" class="block text-xs uppercase tracking-wider text-gray-600 dark:text-[#8B8B8B] mb-2 font-medium">Location</label>
+      <input
+        type="text"
+        id="location-filter"
+        placeholder="Enter city or state..."
+        aria-label="Filter properties by location"
+        class="w-full px-4 py-2.5 border border-gray-300 dark:border-[#3A3A3A] bg-white dark:bg-[#1a1a1a] text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-[#6B6B6B] text-sm focus:outline-none focus:border-[#C9A961] transition-colors"
+      />
+    </div>
+
+    <!-- Property Type -->
+    <div>
+      <label for="type-filter" class="block text-xs uppercase tracking-wider text-[#6B6B6B] dark:text-[#8B8B8B] mb-2 font-medium">Property Type</label>
+      <select
+        id="type-filter"
+        aria-label="Filter properties by type"
+        class="w-full px-4 py-2.5 border border-[#E5E1DA] dark:border-[#3A3A3A] bg-white dark:bg-[#1a1a1a] text-[#2B2B2B] dark:text-white text-sm focus:outline-none focus:border-[#C9A961] transition-colors"
+      >
+        <option value="">All Types</option>
+        <option value="villa">Villa</option>
+        <option value="apartment">Apartment</option>
+        <option value="cottage">Cottage</option>
+        <option value="bungalow">Bungalow</option>
+        <option value="loft">Loft</option>
+        <option value="chalet">Chalet</option>
+      </select>
+    </div>
+
+    <!-- Price Range -->
+    <div>
+      <label for="price-filter" class="block text-xs uppercase tracking-wider text-[#6B6B6B] mb-2 font-medium">Max Price</label>
+      <select
+        id="price-filter"
+        class="w-full px-4 py-2.5 border border-[#E5E1DA] text-sm focus:outline-none focus:border-[#C9A961] transition-colors bg-white"
+      >
+        <option value="">Any Price</option>
+        <option value="1000000">Under $1M</option>
+        <option value="2000000">Under $2M</option>
+        <option value="3000000">Under $3M</option>
+        <option value="5000000">Under $5M</option>
+        <option value="10000000">Under $10M</option>
+      </select>
+    </div>
+
+    <!-- Bedrooms -->
+    <div>
+      <label for="beds-filter" class="block text-xs uppercase tracking-wider text-[#6B6B6B] mb-2 font-medium">Bedrooms</label>
+      <select
+        id="beds-filter"
+        class="w-full px-4 py-2.5 border border-[#E5E1DA] text-sm focus:outline-none focus:border-[#C9A961] transition-colors bg-white"
+      >
+        <option value="">Any</option>
+        <option value="1">1+</option>
+        <option value="2">2+</option>
+        <option value="3">3+</option>
+        <option value="4">4+</option>
+        <option value="5">5+</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Results & Sort -->
+  <div class="flex flex-col sm:flex-row justify-between items-center mt-6 pt-6 border-t border-[#E5E1DA] gap-4">
+    <div class="text-sm text-[#6B6B6B]">
+      <span id="results-count" aria-live="polite" aria-atomic="true">Showing all properties</span>
+    </div>
+    
+    <div class="flex items-center gap-3">
+      <label for="sort-filter" class="text-xs uppercase tracking-wider text-[#6B6B6B] font-medium">Sort By:</label>
+      <select
+        id="sort-filter"
+        aria-label="Sort properties by"
+        class="px-4 py-2 border border-[#E5E1DA] text-sm focus:outline-none focus:border-[#C9A961] transition-colors bg-white"
+      >
+        <option value="newest">Newest First</option>
+        <option value="price-low">Price: Low to High</option>
+        <option value="price-high">Price: High to Low</option>
+        <option value="beds-high">Most Bedrooms</option>
+        <option value="sqft-high">Largest Size</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Clear Filters Button -->
+  <div class="mt-4">
+    <button
+      id="clear-filters"
+      class="text-sm text-[#C9A961] hover:text-[#A68B4D] uppercase tracking-wide font-medium transition-colors"
+    >
+      Clear All Filters
+    </button>
+  </div>
+</div>
+
+<script>
+  // Filter and sort functionality
+  const locationFilter = document.getElementById('location-filter') as HTMLInputElement;
+  const typeFilter = document.getElementById('type-filter') as HTMLSelectElement;
+  const priceFilter = document.getElementById('price-filter') as HTMLSelectElement;
+  const bedsFilter = document.getElementById('beds-filter') as HTMLSelectElement;
+  const sortFilter = document.getElementById('sort-filter') as HTMLSelectElement;
+  const clearButton = document.getElementById('clear-filters');
+  const resultsCount = document.getElementById('results-count');
+
+  function applyFilters() {
+    const propertyCards = document.querySelectorAll('.property-card');
+    let visibleCount = 0;
+
+    propertyCards.forEach((card) => {
+      const cardElement = card as HTMLElement;
+      const location = cardElement.dataset.location?.toLowerCase() || '';
+      const type = cardElement.dataset.type?.toLowerCase() || '';
+      const price = parseInt(cardElement.dataset.price || '0');
+      const beds = parseInt(cardElement.dataset.beds || '0');
+
+      // Check all filters
+      const locationMatch = !locationFilter.value || location.includes(locationFilter.value.toLowerCase());
+      const typeMatch = !typeFilter.value || type === typeFilter.value;
+      const priceMatch = !priceFilter.value || price <= parseInt(priceFilter.value);
+      const bedsMatch = !bedsFilter.value || beds >= parseInt(bedsFilter.value);
+
+      if (locationMatch && typeMatch && priceMatch && bedsMatch) {
+        cardElement.style.display = '';
+        visibleCount++;
+      } else {
+        cardElement.style.display = 'none';
+      }
+    });
+
+    // Update results count
+    if (resultsCount) {
+      resultsCount.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'property' : 'properties'}`;
+    }
+
+    // Apply sorting
+    applySort();
+  }
+
+  function applySort() {
+    const container = document.getElementById('properties-grid');
+    if (!container) return;
+
+    const cards = Array.from(container.querySelectorAll('.property-card:not([style*="display: none"])'));
+    
+    cards.sort((a, b) => {
+      const aEl = a as HTMLElement;
+      const bEl = b as HTMLElement;
+      
+      switch (sortFilter.value) {
+        case 'price-low':
+          return parseInt(aEl.dataset.price || '0') - parseInt(bEl.dataset.price || '0');
+        case 'price-high':
+          return parseInt(bEl.dataset.price || '0') - parseInt(aEl.dataset.price || '0');
+        case 'beds-high':
+          return parseInt(bEl.dataset.beds || '0') - parseInt(aEl.dataset.beds || '0');
+        case 'sqft-high':
+          return parseInt(bEl.dataset.sqft || '0') - parseInt(aEl.dataset.sqft || '0');
+        default:
+          return 0;
+      }
+    });
+
+    // Re-append in sorted order
+    cards.forEach(card => container.appendChild(card));
+  }
+
+  // Event listeners
+  locationFilter?.addEventListener('input', applyFilters);
+  typeFilter?.addEventListener('change', applyFilters);
+  priceFilter?.addEventListener('change', applyFilters);
+  bedsFilter?.addEventListener('change', applyFilters);
+  sortFilter?.addEventListener('change', applySort);
+
+  clearButton?.addEventListener('click', () => {
+    locationFilter.value = '';
+    typeFilter.value = '';
+    priceFilter.value = '';
+    bedsFilter.value = '';
+    sortFilter.value = 'newest';
+    applyFilters();
+  });
+
+  // Initial count
+  window.addEventListener('DOMContentLoaded', () => {
+    const propertyCards = document.querySelectorAll('.property-card');
+    if (resultsCount) {
+      resultsCount.textContent = `Showing ${propertyCards.length} ${propertyCards.length === 1 ? 'property' : 'properties'}`;
+    }
+  });
+</script>

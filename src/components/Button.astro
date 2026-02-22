@@ -1,0 +1,20 @@
+---
+
+interface Props {
+  text: string;
+  href?: string;
+  variant?: 'primary' | 'secondary';
+}
+
+const { text, href = `mailto:info@yourdomain.com`, variant = 'primary' } = Astro.props;
+
+const primaryClasses = "bg-[#C9A961] text-[#2B2B2B] hover:bg-[#A68B4D] hover:shadow-lg";
+const secondaryClasses = "bg-transparent text-[#C9A961] border-2 border-[#C9A961] hover:bg-[#C9A961] hover:text-[#2B2B2B]";
+---
+
+<a
+  href={href}
+  class={`inline-flex items-center justify-center px-8 py-3.5 font-medium text-sm tracking-widest uppercase transition-all duration-300 ${variant === 'primary' ? primaryClasses : secondaryClasses}`}
+>
+  {text}
+</a>

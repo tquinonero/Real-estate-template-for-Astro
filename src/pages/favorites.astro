@@ -1,0 +1,207 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/base.astro';
+import Card from '../components/card.astro';
+
+const properties = await getCollection('properties');
+
+const formatPrice = (price: number) =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(price);
+---
+
+<Base title="My Favorites | Estate" description="View your saved properties and compare your favorites." currentPage="favorites">
+  <div class="bg-white py-20 min-h-[70vh]">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8">
+      <!-- Header -->
+      <div class="text-center mb-12">
+        <div class="w-px h-12 bg-gradient-to-b from-transparent via-[#C9A961] to-transparent mx-auto mb-6"></div>
+        <p class="text-[#C9A961] text-xs font-medium uppercase tracking-[0.2em] mb-4">Saved Properties</p>
+        <h1 class="font-serif text-[#2B2B2B] text-5xl md:text-6xl font-semibold mb-6">My Favorites</h1>
+        <div class="w-16 h-px bg-[#C9A961] mx-auto mb-8"></div>
+        <p class="text-[#6B6B6B] text-lg max-w-2xl mx-auto font-light">
+          Properties you've saved for later viewing
+        </p>
+      </div>
+
+      <!-- Actions Bar -->
+      <div id="favorites-actions" class="hidden mb-8 pb-6 border-b border-[#E5E1DA]">
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+          <div>
+            <p class="text-[#4A4A4A] text-sm">
+              <span id="favorites-count" class="font-semibold text-[#2B2B2B]">0</span> 
+              <span id="favorites-count-text">properties</span> saved
+            </p>
+          </div>
+          <div class="flex gap-3">
+            <button
+              id="compare-favorites"
+              class="px-6 py-2.5 bg-[#C9A961] text-[#2B2B2B] font-medium text-sm tracking-wide uppercase transition-all duration-300 hover:bg-[#A68B4D] disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled
+            >
+              Compare Selected
+            </button>
+            <button
+              id="clear-favorites"
+              class="px-6 py-2.5 bg-transparent text-[#6B6B6B] border border-[#E5E1DA] font-medium text-sm tracking-wide uppercase transition-all duration-300 hover:border-[#C9A961] hover:text-[#C9A961]"
+            >
+              Clear All
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="text-center py-20">
+        <svg class="w-24 h-24 mx-auto text-[#E5E1DA] mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+        </svg>
+        <h2 class="font-serif text-[#2B2B2B] text-3xl font-semibold mb-4">No Favorites Yet</h2>
+        <p class="text-[#6B6B6B] text-lg mb-8 max-w-md mx-auto font-light">
+          Start exploring properties and save your favorites for easy access later.
+        </p>
+        <a
+          href="/#listings"
+          class="inline-block px-8 py-3.5 bg-[#C9A961] text-[#2B2B2B] font-medium text-sm tracking-widest uppercase transition-all duration-300 hover:bg-[#A68B4D]"
+        >
+          Browse Properties
+        </a>
+      </div>
+
+      <!-- Favorites Grid -->
+      <div id="favorites-grid" class="hidden grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {properties.map((property) => (
+          <div 
+            class="favorite-property hidden"
+            data-slug={property.slug}
+          >
+            <div class="relative">
+              <Card
+                title={property.data.title}
+                subtitle={`${property.data.location} · ${formatPrice(property.data.price)}`}
+                content={`${property.data.beds} bed · ${property.data.baths} bath · ${property.data.sqft.toLocaleString()} sqft`}
+                image={property.data.image}
+                href={`/properties/${property.slug}`}
+              />
+              <div class="absolute top-4 right-4 z-10">
+                <button
+                  type="button"
+                  class="remove-favorite w-10 h-10 flex items-center justify-center bg-white/95 backdrop-blur-sm border border-[#E5E1DA] hover:border-red-500 transition-all duration-300 group"
+                  data-slug={property.slug}
+                  aria-label={`Remove ${property.data.title} from favorites`}
+                  title="Remove from favorites"
+                >
+                  <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const FAVORITES_KEY = 'estate_favorites';
+
+  function getFavorites(): string[] {
+    const stored = localStorage.getItem(FAVORITES_KEY);
+    return stored ? JSON.parse(stored) : [];
+  }
+
+  function saveFavorites(favorites: string[]) {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+    window.dispatchEvent(new CustomEvent('favoritesUpdated', { detail: favorites }));
+  }
+
+  function removeFavorite(slug: string) {
+    const favorites = getFavorites();
+    const filtered = favorites.filter(fav => fav !== slug);
+    saveFavorites(filtered);
+    updateFavoritesDisplay();
+  }
+
+  function clearAllFavorites() {
+    if (confirm('Are you sure you want to remove all favorites?')) {
+      saveFavorites([]);
+      updateFavoritesDisplay();
+    }
+  }
+
+  function updateFavoritesDisplay() {
+    const favorites = getFavorites();
+    const emptyState = document.getElementById('empty-state');
+    const favoritesGrid = document.getElementById('favorites-grid');
+    const favoritesActions = document.getElementById('favorites-actions');
+    const favoriteProperties = document.querySelectorAll('.favorite-property');
+    const countElement = document.getElementById('favorites-count');
+    const countText = document.getElementById('favorites-count-text');
+    const compareBtn = document.getElementById('compare-favorites');
+
+    if (favorites.length === 0) {
+      emptyState?.classList.remove('hidden');
+      favoritesGrid?.classList.add('hidden');
+      favoritesActions?.classList.add('hidden');
+    } else {
+      emptyState?.classList.add('hidden');
+      favoritesGrid?.classList.remove('hidden');
+      favoritesActions?.classList.remove('hidden');
+
+      // Update count
+      if (countElement) countElement.textContent = favorites.length.toString();
+      if (countText) countText.textContent = favorites.length === 1 ? 'property' : 'properties';
+
+      // Show only favorited properties
+      favoriteProperties.forEach((property) => {
+        const slug = (property as HTMLElement).dataset.slug;
+        if (slug && favorites.includes(slug)) {
+          property.classList.remove('hidden');
+        } else {
+          property.classList.add('hidden');
+        }
+      });
+
+      // Enable compare button if 2+ favorites
+      if (compareBtn) {
+        if (favorites.length >= 2) {
+          compareBtn.removeAttribute('disabled');
+        } else {
+          compareBtn.setAttribute('disabled', 'true');
+        }
+      }
+    }
+  }
+
+  // Initialize on page load
+  document.addEventListener('astro:page-load', () => {
+    updateFavoritesDisplay();
+
+    // Remove favorite buttons
+    document.querySelectorAll('.remove-favorite').forEach((button) => {
+      button.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const slug = (button as HTMLElement).dataset.slug;
+        if (slug) removeFavorite(slug);
+      });
+    });
+
+    // Clear all button
+    document.getElementById('clear-favorites')?.addEventListener('click', clearAllFavorites);
+
+    // Compare button
+    document.getElementById('compare-favorites')?.addEventListener('click', () => {
+      const favorites = getFavorites();
+      if (favorites.length >= 2) {
+        // Take first 3 favorites for comparison
+        const compareIds = favorites.slice(0, 3).join(',');
+        window.location.href = `/compare?properties=${compareIds}`;
+      }
+    });
+
+    // Listen for favorites updates from other pages
+    window.addEventListener('favoritesUpdated', updateFavoritesDisplay);
+  });
+</script>

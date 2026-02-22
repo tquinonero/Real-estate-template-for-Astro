@@ -1,0 +1,257 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+
+const url = new URL(Astro.request.url);
+const propertyParams = url.searchParams.get('properties');
+const propertySlugs = propertyParams ? propertyParams.split(',').slice(0, 4) : []; // Max 4 properties
+
+// Fetch all properties
+const allProperties = await getCollection('properties');
+
+// Get properties to compare
+const propertiesToCompare = propertySlugs
+  .map(slug => allProperties.find(p => p.slug === slug))
+  .filter((p): p is NonNullable<typeof p> => p !== undefined);
+
+const breadcrumbItems = [
+  { label: 'Home', href: '/' },
+  { label: 'Compare Properties', href: '/compare' },
+];
+
+interface PropertyFeature {
+  icon: string;
+  text: string;
+}
+
+// Helper to get features array
+function getFeatures(property: any): PropertyFeature[] {
+  return property.data.features || [];
+}
+---
+
+<Base 
+  title="Compare Properties | Real Estate"
+  description="Compare multiple properties side-by-side to find your perfect home"
+>
+  <Breadcrumb items={breadcrumbItems} />
+
+  <section class="py-16 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12">
+        <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+          Compare Properties
+        </h1>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+          Side-by-side comparison to help you make the right decision
+        </p>
+      </div>
+
+      {propertiesToCompare.length === 0 ? (
+        <div class="text-center py-16">
+          <svg class="w-24 h-24 mx-auto text-gray-300 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+          </svg>
+          <h2 class="text-2xl font-bold text-gray-900 mb-4">No Properties to Compare</h2>
+          <p class="text-gray-600 mb-8">Select properties from your favorites to compare them side-by-side.</p>
+          <div class="flex gap-4 justify-center">
+            <a href="/favorites" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
+              Go to Favorites
+            </a>
+            <a href="/" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">
+              Browse Properties
+            </a>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Comparison Note */}
+          <div class="mb-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <p class="text-blue-800 text-sm">
+              <strong>Comparing {propertiesToCompare.length} {propertiesToCompare.length === 1 ? 'property' : 'properties'}.</strong> 
+              {propertiesToCompare.length < 4 && ' You can compare up to 4 properties at once.'}
+            </p>
+          </div>
+
+          {/* Comparison Table - Desktop */}
+          <div class="hidden lg:block overflow-x-auto">
+            <table class="w-full border-collapse bg-white shadow-lg rounded-lg overflow-hidden">
+              <thead>
+                <tr class="bg-gray-50">
+                  <th class="p-4 text-left font-semibold text-gray-700 w-48 sticky left-0 bg-gray-50 z-10">Feature</th>
+                  {propertiesToCompare.map((property) => (
+                    <th class="p-4 text-center min-w-64">
+                      <a href={`/properties/${property.slug}`} class="group">
+                        <img 
+                          src={property.data.image} 
+                          alt={property.data.title}
+                          class="w-full h-48 object-cover rounded-lg mb-3 group-hover:scale-105 transition-transform"
+                        />
+                        <h3 class="font-bold text-gray-900 group-hover:text-indigo-600 transition-colors">
+                          {property.data.title}
+                        </h3>
+                        <p class="text-sm text-gray-500">{property.data.location}</p>
+                      </a>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {/* Price */}
+                <tr class="border-t hover:bg-gray-50">
+                  <td class="p-4 font-semibold text-gray-700 sticky left-0 bg-white">Price</td>
+                  {propertiesToCompare.map((property) => (
+                    <td class="p-4 text-center">
+                      <span class="text-2xl font-bold text-indigo-600">${property.data.price.toLocaleString()}</span>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Type */}
+                <tr class="border-t hover:bg-gray-50">
+                  <td class="p-4 font-semibold text-gray-700 sticky left-0 bg-white">Type</td>
+                  {propertiesToCompare.map((property) => (
+                    <td class="p-4 text-center capitalize">{property.data.type}</td>
+                  ))}
+                </tr>
+
+
+
+                {/* Bedrooms */}
+                <tr class="border-t hover:bg-gray-50">
+                  <td class="p-4 font-semibold text-gray-700 sticky left-0 bg-white">Bedrooms</td>
+                  {propertiesToCompare.map((property) => (
+                    <td class="p-4 text-center">{property.data.beds}</td>
+                  ))}
+                </tr>
+
+                {/* Bathrooms */}
+                <tr class="border-t hover:bg-gray-50">
+                  <td class="p-4 font-semibold text-gray-700 sticky left-0 bg-white">Bathrooms</td>
+                  {propertiesToCompare.map((property) => (
+                    <td class="p-4 text-center">{property.data.baths}</td>
+                  ))}
+                </tr>
+
+                {/* Area */}
+                <tr class="border-t hover:bg-gray-50">
+                  <td class="p-4 font-semibold text-gray-700 sticky left-0 bg-white">Area</td>
+                  {propertiesToCompare.map((property) => (
+                    <td class="p-4 text-center">{property.data.sqft.toLocaleString()} sq ft</td>
+                  ))}
+                </tr>
+
+                {/* Year Built */}
+                <tr class="border-t hover:bg-gray-50">
+                  <td class="p-4 font-semibold text-gray-700 sticky left-0 bg-white">Year Built</td>
+                  {propertiesToCompare.map((property) => (
+                    <td class="p-4 text-center">{property.data.yearBuilt || 'N/A'}</td>
+                  ))}
+                </tr>
+
+                {/* Features */}
+                <tr class="border-t hover:bg-gray-50">
+                  <td class="p-4 font-semibold text-gray-700 sticky left-0 bg-white align-top">Features</td>
+                  {propertiesToCompare.map((property) => (
+                    <td class="p-4">
+                      <ul class="text-sm space-y-2 text-left">
+                        {getFeatures(property).slice(0, 5).map((feature: PropertyFeature) => (
+                          <li class="flex items-start gap-2">
+                            <span class="text-indigo-600">{feature.icon}</span>
+                            <span>{feature.text}</span>
+                          </li>
+                        ))}
+                        {getFeatures(property).length > 5 && (
+                          <li class="text-gray-500 italic">+{getFeatures(property).length - 5} more</li>
+                        )}
+                      </ul>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Action */}
+                <tr class="border-t bg-gray-50">
+                  <td class="p-4 font-semibold text-gray-700 sticky left-0 bg-gray-50"></td>
+                  {propertiesToCompare.map((property) => (
+                    <td class="p-4 text-center">
+                      <a 
+                        href={`/properties/${property.slug}`}
+                        class="inline-block px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition"
+                      >
+                        View Details
+                      </a>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Comparison Cards - Mobile */}
+          <div class="lg:hidden space-y-8">
+            {propertiesToCompare.map((property) => (
+              <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                <a href={`/properties/${property.slug}`}>
+                  <img 
+                    src={property.data.image} 
+                    alt={property.data.title}
+                    class="w-full h-64 object-cover"
+                  />
+                </a>
+                <div class="p-6">
+                  <h3 class="text-2xl font-bold text-gray-900 mb-2">{property.data.title}</h3>
+                  <p class="text-gray-600 mb-4">{property.data.location}</p>
+                  
+                  <div class="space-y-3 mb-6">
+                    <div class="flex justify-between py-2 border-b">
+                      <span class="font-semibold text-gray-700">Price</span>
+                      <span class="text-xl font-bold text-indigo-600">${property.data.price.toLocaleString()}</span>
+                    </div>
+                    <div class="flex justify-between py-2 border-b">
+                      <span class="font-semibold text-gray-700">Type</span>
+                      <span class="capitalize">{property.data.type}</span>
+                    </div>
+                    <div class="flex justify-between py-2 border-b">
+                      <span class="font-semibold text-gray-700">Bedrooms</span>
+                      <span>{property.data.beds}</span>
+                    </div>
+                    <div class="flex justify-between py-2 border-b">
+                      <span class="font-semibold text-gray-700">Bathrooms</span>
+                      <span>{property.data.baths}</span>
+                    </div>
+                    <div class="flex justify-between py-2 border-b">
+                      <span class="font-semibold text-gray-700">Area</span>
+                      <span>{property.data.sqft.toLocaleString()} sq ft</span>
+                    </div>
+                    <div class="flex justify-between py-2 border-b">
+                      <span class="font-semibold text-gray-700">Year Built</span>
+                      <span>{property.data.yearBuilt || 'N/A'}</span>
+                    </div>
+                  </div>
+
+                  <a 
+                    href={`/properties/${property.slug}`}
+                    class="block w-full text-center px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition"
+                  >
+                    View Details
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Back to Favorites */}
+          <div class="text-center mt-12">
+            <a href="/favorites" class="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-medium">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+              </svg>
+              Back to Favorites
+            </a>
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</Base>

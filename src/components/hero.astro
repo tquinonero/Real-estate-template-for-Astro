@@ -1,0 +1,46 @@
+---
+import Button from './Button.astro';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  ctaText?: string;
+  ctaHref?: string;
+}
+
+const {
+  title = 'Discover Exceptional Properties',
+  subtitle = 'Curated luxury real estate across premier locations. Your perfect home awaits.',
+  ctaText = 'Explore Collection',
+  ctaHref = '#listings',
+} = Astro.props;
+---
+<section class="relative bg-white dark:bg-[#1a1a1a] overflow-hidden transition-colors duration-300">
+  <!-- Subtle texture overlay -->
+  <div class="absolute inset-0 opacity-[0.02] dark:opacity-[0.05]" style="background-image: url('data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232B2B2B' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+  
+  <div class="relative max-w-7xl mx-auto px-6 lg:px-8 py-24 md:py-32 text-center">
+    <!-- Decorative element -->
+    <div class="w-px h-12 bg-gradient-to-b from-transparent via-[#C9A961] to-transparent mx-auto mb-8"></div>
+    
+    <p class="text-[#C9A961] text-xs font-medium uppercase tracking-[0.2em] mb-6">Premium Real Estate</p>
+    
+    <h1 class="font-serif text-gray-900 dark:text-white text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold leading-[1.1] mb-6 max-w-4xl mx-auto">
+      {title}
+    </h1>
+    
+    <div class="w-16 h-px bg-[#C9A961] mx-auto mb-8"></div>
+    
+    <p class="text-gray-600 dark:text-[#B0B0B0] text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-12 leading-relaxed font-light">
+      {subtitle}
+    </p>
+    
+    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+      <Button text={ctaText} href={ctaHref} variant="primary" />
+      <Button text="Schedule Viewing" href="mailto:info@yourdomain.com" variant="secondary" />
+    </div>
+  </div>
+  
+  <!-- Bottom gradient fade -->
+  <div class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-b from-transparent to-[#F5F3EF] dark:to-[#1a1a1a]"></div>
+</section>

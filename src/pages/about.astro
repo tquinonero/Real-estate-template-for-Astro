@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/base.astro';
+import Button from '../components/Button.astro';
+---
+
+<Base title="About Us | Estate" description="Learn about our team and our mission to help you find your dream home." currentPage="about">
+  <div class="bg-white dark:bg-[#1a1a1a] py-20 transition-colors duration-300">
+    <div class="max-w-5xl mx-auto px-6 lg:px-8">
+      <!-- Header -->
+      <div class="text-center mb-16">
+        <div class="w-px h-12 bg-gradient-to-b from-transparent via-[#C9A961] to-transparent mx-auto mb-6"></div>
+        <p class="text-[#C9A961] text-xs font-medium uppercase tracking-[0.2em] mb-4">Who We Are</p>
+        <h1 class="font-serif text-gray-900 dark:text-white text-5xl md:text-6xl font-semibold mb-6 transition-colors">About Estate</h1>
+        <div class="w-16 h-px bg-[#C9A961] mx-auto mb-8"></div>
+        <p class="text-gray-600 dark:text-[#B0B0B0] text-lg md:text-xl leading-relaxed max-w-3xl mx-auto font-light transition-colors">
+          We are a boutique real estate firm dedicated to connecting discerning buyers with exceptional
+          properties across the United States. With over 20 years of experience in luxury and residential
+          real estate, our team brings deep market knowledge, integrity, and a personalized approach to
+          every transaction.
+        </p>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-20">
+        {[
+          { value: '500+', label: 'Properties Sold' },
+          { value: '20+', label: 'Years Experience' },
+          { value: '98%', label: 'Client Satisfaction' },
+          { value: '12', label: 'Expert Agents' },
+        ].map(({ value, label }) => (
+          <div class="bg-gray-50 dark:bg-[#2B2B2B] border border-gray-200 dark:border-[#3A3A3A] p-8 text-center hover:shadow-md transition-all duration-300">
+            <p class="font-serif text-[#C9A961] text-4xl font-semibold mb-2">{value}</p>
+            <p class="text-gray-600 dark:text-[#8B8B8B] text-xs uppercase tracking-wider font-light transition-colors">{label}</p>
+          </div>
+        ))}
+      </div>
+
+      <!-- Team -->
+      <div class="mb-20">
+        <div class="text-center mb-12">
+          <h2 class="font-serif text-[#2B2B2B] dark:text-white text-4xl font-semibold mb-4 transition-colors">Meet Our Team</h2>
+          <div class="w-16 h-px bg-[#C9A961] mx-auto"></div>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-8">
+          {[
+            { name: 'Sarah Mitchell', role: 'Founder & Principal Agent', img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&auto=format&fit=crop' },
+            { name: 'James Carter', role: 'Luxury Property Specialist', img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop' },
+            { name: 'Emily Nguyen', role: 'Client Relations Manager', img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&auto=format&fit=crop' },
+          ].map(({ name, role, img }) => (
+            <div class="bg-white dark:bg-[#2B2B2B] border border-gray-200 dark:border-[#3A3A3A] overflow-hidden text-center group hover:shadow-lg transition-all duration-300">
+              <div class="overflow-hidden aspect-[3/4]">
+                <img src={img} alt={name} class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700" />
+              </div>
+              <div class="p-6">
+                <p class="font-serif text-[#2B2B2B] dark:text-white text-xl font-semibold mb-1 transition-colors">{name}</p>
+                <p class="text-[#C9A961] text-xs uppercase tracking-wider">{role}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="border-t border-gray-200 dark:border-[#2B2B2B] pt-16">
+        <div class="bg-gray-50 dark:bg-[#2B2B2B] border border-gray-200 dark:border-[#3A3A3A] p-12 text-center transition-all duration-300">
+          <h2 class="font-serif text-gray-900 dark:text-white text-3xl font-semibold mb-4 transition-colors">Ready to Find Your Dream Home?</h2>
+          <p class="text-gray-600 dark:text-[#B0B0B0] text-lg mb-8 font-light transition-colors">Browse our current listings or get in touch with our team.</p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button text="View Properties" href="/#listings" variant="primary" />
+            <Button text="Contact Us" href="mailto:info@yourdomain.com" variant="secondary" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Base>

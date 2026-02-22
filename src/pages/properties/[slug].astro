@@ -1,0 +1,547 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import FavoritesButton from '../../components/FavoritesButton.astro';
+import MortgageCalculator from '../../components/MortgageCalculator.astro';
+
+export async function getStaticPaths() {
+  const properties = await getCollection('properties');
+  return properties.map((property) => ({
+    params: { slug: property.slug },
+    props: { property },
+  }));
+}
+
+const { property } = Astro.props;
+const { Content } = await property.render();
+const { title, location, price, beds, baths, sqft, type, image, gallery, amenities, yearBuilt } = property.data;
+
+const formattedPrice = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(price);
+
+// Breadcrumb data
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Properties', href: '/#listings' },
+  { label: title }
+];
+
+// Schema.org structured data for property
+const propertySchema = {
+  "@context": "https://schema.org",
+  "@type": "SingleFamilyResidence",
+  "name": title,
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": location.split(',')[0].trim(),
+    "addressRegion": location.split(',')[1]?.trim() || "",
+    "addressCountry": "US"
+  },
+  "floorSize": {
+    "@type": "QuantitativeValue",
+    "value": sqft,
+    "unitCode": "SQF"
+  },
+  "numberOfRooms": beds,
+  "numberOfBathroomsTotal": baths,
+  "image": image,
+  "offers": {
+    "@type": "Offer",
+    "price": price,
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  },
+  ...(amenities && amenities.length > 0 && {
+    "amenityFeature": amenities.map((amenity) => ({
+      "@type": "LocationFeatureSpecification",
+      "name": amenity
+    }))
+  }),
+  ...(yearBuilt && { "yearBuilt": yearBuilt })
+};
+---
+
+<Base title={title} description={`${beds} bed, ${beds} bath ${type} in ${location}. Listed at ${formattedPrice}.`} image={image}>
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json" set:html={JSON.stringify(propertySchema)} />
+  
+  <!-- Breadcrumb -->
+  <Breadcrumb items={breadcrumbs} />
+  
+  <!-- Hero image -->
+  <div class="relative w-full h-[60vh] overflow-hidden">
+    <img src={image} alt={title} class="w-full h-full object-cover" />
+    <div class="absolute inset-0 bg-gradient-to-t from-[#2B2B2B]/60 via-transparent to-transparent"></div>
+    <div class="absolute bottom-0 left-0 right-0 p-8 md:p-12">
+      <div class="max-w-7xl mx-auto">
+        <p class="text-[#C9A961] text-xs font-medium uppercase tracking-[0.2em] mb-2">{location}</p>
+        <h1 class="font-serif text-white text-4xl md:text-5xl font-semibold drop-shadow-lg">{title}</h1>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white dark:bg-[#1a1a1a] transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 py-16">
+      <!-- Key stats bar -->
+      <div class="flex flex-wrap gap-6 items-center justify-between bg-gray-50 dark:bg-[#2B2B2B] border border-gray-200 dark:border-[#3A3A3A] p-8 mb-12 transition-all duration-300">
+        <div>
+          <p class="text-gray-600 dark:text-[#8B8B8B] text-xs uppercase tracking-wider mb-1 transition-colors">Price</p>
+          <span class="font-serif text-[#C9A961] text-4xl font-semibold">{formattedPrice}</span>
+        </div>
+        <div class="flex flex-wrap gap-8 text-gray-600 dark:text-[#B0B0B0] text-sm transition-colors">
+          <div class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#C9A961]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span><strong class="text-gray-900 dark:text-white font-semibold transition-colors">{beds}</strong> Bedrooms</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#C9A961]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span><strong class="text-gray-900 dark:text-white font-semibold transition-colors">{baths}</strong> Bathrooms</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#C9A961]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+            <span><strong class="text-gray-900 dark:text-white font-semibold transition-colors">{sqft.toLocaleString()}</strong> sqft</span>
+          </div>
+          {yearBuilt && (
+            <div class="flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#C9A961]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>Built <strong class="text-gray-900 dark:text-white font-semibold transition-colors">{yearBuilt}</strong></span>
+            </div>
+          )}
+        </div>
+        <span class="capitalize bg-[#C9A961] text-white px-4 py-2 text-xs font-medium uppercase tracking-widest">{type}</span>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap gap-4 mb-12">
+        <FavoritesButton propertySlug={Astro.params.slug!} propertyTitle={title} variant="full" />
+        
+        <button
+          type="button"
+          id="share-btn"
+          class="flex items-center gap-2 px-6 py-3 bg-white dark:bg-[#2B2B2B] border-2 border-gray-300 dark:border-[#3A3A3A] hover:border-[#C9A961] hover:bg-gray-50 dark:hover:bg-[#3A3A3A] transition-all duration-300 group"
+        >
+          <svg class="w-5 h-5 transition-colors duration-300 text-gray-500 dark:text-[#8B8B8B] group-hover:text-[#C9A961]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+          </svg>
+          <span class="text-sm font-medium uppercase tracking-wide text-gray-700 dark:text-[#B0B0B0] group-hover:text-gray-900 dark:group-hover:text-white">Share</span>
+        </button>
+        
+        <button
+          type="button"
+          id="print-btn"
+          class="flex items-center gap-2 px-6 py-3 bg-white dark:bg-[#2B2B2B] border-2 border-gray-300 dark:border-[#3A3A3A] hover:border-[#C9A961] hover:bg-gray-50 dark:hover:bg-[#3A3A3A] transition-all duration-300 group"
+        >
+          <svg class="w-5 h-5 transition-colors duration-300 text-gray-500 dark:text-[#8B8B8B] group-hover:text-[#C9A961]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          <span class="text-sm font-medium uppercase tracking-wide text-gray-700 dark:text-[#B0B0B0] group-hover:text-gray-900 dark:group-hover:text-white">Print</span>
+        </button>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-12">
+        <!-- Left: description + gallery -->
+        <div class="lg:col-span-2 space-y-12">
+          <!-- Description -->
+          <div>
+            <h2 class="font-serif text-gray-900 dark:text-white text-3xl font-semibold mb-6 transition-colors">Property Description</h2>
+            <div class="w-16 h-px bg-[#C9A961] mb-6"></div>
+            <div class="prose prose-lg max-w-none text-gray-600 dark:text-[#B0B0B0] leading-relaxed font-light transition-colors">
+              <Content />
+            </div>
+          </div>
+
+          <!-- Gallery -->
+          {gallery && gallery.length > 0 && (
+            <div>
+              <h2 class="font-serif text-gray-900 dark:text-white text-2xl font-semibold mb-6 transition-colors">Photo Gallery</h2>
+              <div class="w-16 h-px bg-[#C9A961] mb-6"></div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {gallery.map((img, index) => (
+                  <button
+                    type="button"
+                    class="lightbox-trigger overflow-hidden border border-gray-200 dark:border-[#3A3A3A] aspect-square group cursor-pointer transition-colors">
+                    data-image={img}
+                    data-index={index}
+                  >
+                    <img src={img} alt={`${title} - Photo ${index + 1}`} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <!-- Right: amenities + contact -->
+        <div class="space-y-8">
+          <!-- Amenities -->
+          {amenities && amenities.length > 0 && (
+            <div class="bg-gray-50 dark:bg-[#2B2B2B] border border-gray-200 dark:border-[#3A3A3A] p-8 transition-all duration-300">
+              <h2 class="font-serif text-gray-900 dark:text-white text-xl font-semibold mb-6 transition-colors">Amenities</h2>
+              <div class="w-12 h-px bg-[#C9A961] mb-6"></div>
+              <ul class="space-y-3">
+                {amenities.map((amenity) => (
+                  <li class="flex items-center gap-3 text-gray-600 dark:text-[#B0B0B0] text-sm transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#C9A961] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                    {amenity}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <!-- Contact card -->
+          <div class="bg-[#2B2B2B] dark:bg-black text-white p-8 transition-colors duration-300">
+            <h2 class="font-serif text-xl font-semibold mb-2">Interested in This Property?</h2>
+            <p class="text-[#8B8B8B] text-sm mb-6 font-light">Contact our agent for a private viewing.</p>
+            <form class="space-y-4">
+              <input
+                type="text"
+                placeholder="Your name"
+                class="w-full bg-[#3A3A3A] border border-[#4A4A4A] text-white text-sm px-4 py-3 placeholder-[#6B6B6B] focus:outline-none focus:border-[#C9A961] transition-colors"
+              />
+              <input
+                type="email"
+                placeholder="Email address"
+                class="w-full bg-[#3A3A3A] border border-[#4A4A4A] text-white text-sm px-4 py-3 placeholder-[#6B6B6B] focus:outline-none focus:border-[#C9A961] transition-colors"
+              />
+              <textarea
+                rows="4"
+                placeholder={`I'm interested in ${title}...`}
+                class="w-full bg-[#3A3A3A] border border-[#4A4A4A] text-white text-sm px-4 py-3 placeholder-[#6B6B6B] focus:outline-none focus:border-[#C9A961] transition-colors resize-none"
+              ></textarea>
+              <button
+                type="submit"
+                class="w-full bg-[#C9A961] hover:bg-[#A68B4D] text-[#2B2B2B] font-medium text-sm py-3.5 uppercase tracking-widest transition-colors duration-200"
+              >
+                Request Viewing
+              </button>
+            </form>
+          </div>
+
+          <!-- Mortgage Calculator -->
+          <MortgageCalculator propertyPrice={price} />
+        </div>
+      </div>
+
+      <!-- Back link -->
+      <div class="mt-16 pt-8 border-t border-[#E5E1DA]">
+        <a href="/" class="text-[#C9A961] hover:text-[#A68B4D] text-sm flex items-center gap-2 transition-colors uppercase tracking-wide">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          Back to all properties
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="fixed inset-0 bg-[#2B2B2B]/95 z-50 hidden items-center justify-center p-4">
+    <!-- Close button -->
+    <button id="lightbox-close" class="absolute top-6 right-6 text-white hover:text-[#C9A961] transition-colors z-10" aria-label="Close lightbox">
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+    
+    <!-- Fullscreen button -->
+    <button id="lightbox-fullscreen" class="absolute top-6 right-20 text-white hover:text-[#C9A961] transition-colors z-10" aria-label="Toggle fullscreen">
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+      </svg>
+    </button>
+    
+    <!-- Zoom controls -->
+    <div class="absolute top-6 left-6 flex gap-2 z-10">
+      <button id="lightbox-zoom-in" class="w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors" aria-label="Zoom in">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+      </button>
+      <button id="lightbox-zoom-out" class="w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors" aria-label="Zoom out">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
+        </svg>
+      </button>
+      <button id="lightbox-zoom-reset" class="w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors" aria-label="Reset zoom">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+      </button>
+    </div>
+    
+    <!-- Navigation buttons -->
+    <button id="lightbox-prev" class="absolute left-6 text-white hover:text-[#C9A961] transition-colors" aria-label="Previous image">
+      <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+    </button>
+    
+    <button id="lightbox-next" class="absolute right-6 text-white hover:text-[#C9A961] transition-colors" aria-label="Next image">
+      <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+      </svg>
+    </button>
+    
+    <!-- Image container with zoom support -->
+    <div id="lightbox-image-container" class="relative overflow-hidden w-full h-full flex items-center justify-center cursor-move">
+      <img id="lightbox-image" src="" alt="" class="max-w-full max-h-[90vh] object-contain transition-transform duration-300" style="transform: scale(1)" />
+    </div>
+    
+    <!-- Counter -->
+    <div class="absolute bottom-6 left-0 right-0 text-center text-white text-sm">
+      <span id="lightbox-counter"></span>
+    </div>
+  </div>
+
+  <script>
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImage = document.getElementById('lightbox-image') as HTMLImageElement;
+    const lightboxImageContainer = document.getElementById('lightbox-image-container');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+    const lightboxClose = document.getElementById('lightbox-close');
+    const lightboxPrev = document.getElementById('lightbox-prev');
+    const lightboxNext = document.getElementById('lightbox-next');
+    const lightboxFullscreen = document.getElementById('lightbox-fullscreen');
+    const lightboxZoomIn = document.getElementById('lightbox-zoom-in');
+    const lightboxZoomOut = document.getElementById('lightbox-zoom-out');
+    const lightboxZoomReset = document.getElementById('lightbox-zoom-reset');
+    const triggers = document.querySelectorAll('.lightbox-trigger');
+    
+    let currentIndex = 0;
+    let images: string[] = [];
+    let currentZoom = 1;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let translateX = 0;
+    let translateY = 0;
+    
+    triggers.forEach((trigger) => {
+      const img = (trigger as HTMLElement).dataset.image;
+      if (img) images.push(img);
+      
+      trigger.addEventListener('click', () => {
+        currentIndex = parseInt((trigger as HTMLElement).dataset.index || '0');
+        showLightbox();
+      });
+    });
+    
+    function showLightbox() {
+      if (!lightbox || !lightboxImage) return;
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      lightboxImage.src = images[currentIndex];
+      resetZoom();
+      updateCounter();
+      document.body.style.overflow = 'hidden';
+    }
+    
+    function hideLightbox() {
+      if (!lightbox) return;
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+      document.body.style.overflow = '';
+      resetZoom();
+    }
+    
+    function updateCounter() {
+      if (lightboxCounter) {
+        lightboxCounter.textContent = `${currentIndex + 1} / ${images.length}`;
+      }
+    }
+    
+    function showNext() {
+      currentIndex = (currentIndex + 1) % images.length;
+      lightboxImage.src = images[currentIndex];
+      resetZoom();
+      updateCounter();
+    }
+    
+    function showPrev() {
+      currentIndex = (currentIndex - 1 + images.length) % images.length;
+      lightboxImage.src = images[currentIndex];
+      resetZoom();
+      updateCounter();
+    }
+    
+    // Zoom functionality
+    function setZoom(zoom: number) {
+      currentZoom = Math.max(0.5, Math.min(4, zoom)); // Min 0.5x, Max 4x
+      if (lightboxImage) {
+        lightboxImage.style.transform = `scale(${currentZoom}) translate(${translateX}px, ${translateY}px)`;
+      }
+      
+      // Change cursor based on zoom level
+      if (lightboxImageContainer) {
+        lightboxImageContainer.style.cursor = currentZoom > 1 ? 'move' : 'default';
+      }
+    }
+    
+    function resetZoom() {
+      currentZoom = 1;
+      translateX = 0;
+      translateY = 0;
+      setZoom(1);
+    }
+    
+    function zoomIn() {
+      setZoom(currentZoom + 0.25);
+    }
+    
+    function zoomOut() {
+      setZoom(currentZoom - 0.25);
+    }
+    
+    // Fullscreen toggle
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        lightbox?.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+    
+    // Pan/drag functionality when zoomed
+    lightboxImageContainer?.addEventListener('mousedown', (e) => {
+      if (currentZoom <= 1) return;
+      isDragging = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+      if (lightboxImageContainer) {
+        lightboxImageContainer.style.cursor = 'grabbing';
+      }
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      setZoom(currentZoom);
+    });
+    
+    document.addEventListener('mouseup', () => {
+      if (isDragging) {
+        isDragging = false;
+        if (lightboxImageContainer && currentZoom > 1) {
+          lightboxImageContainer.style.cursor = 'move';
+        }
+      }
+    });
+    
+    // Touch gestures for mobile
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartDistance = 0;
+    
+    lightboxImageContainer?.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        // Single touch - prepare for swipe
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        // Pinch zoom
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        touchStartDistance = Math.sqrt(dx * dx + dy * dy);
+      }
+    });
+    
+    lightboxImageContainer?.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && touchStartDistance > 0) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const scale = distance / touchStartDistance;
+        setZoom(currentZoom * scale);
+        touchStartDistance = distance;
+      }
+    });
+    
+    lightboxImageContainer?.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length === 1 && currentZoom <= 1) {
+        const touchEndX = e.changedTouches[0].clientX;
+        const touchEndY = e.changedTouches[0].clientY;
+        const diffX = touchStartX - touchEndX;
+        const diffY = Math.abs(touchStartY - touchEndY);
+        
+        // Swipe detection (horizontal swipe with threshold)
+        if (Math.abs(diffX) > 50 && diffY < 100) {
+          if (diffX > 0) {
+            showNext();
+          } else {
+            showPrev();
+          }
+        }
+      }
+      touchStartDistance = 0;
+    });
+    
+    // Mouse wheel zoom
+    lightboxImageContainer?.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? -0.1 : 0.1;
+      setZoom(currentZoom + delta);
+    }, { passive: false });
+    
+    // Event listeners
+    lightboxClose?.addEventListener('click', hideLightbox);
+    lightboxNext?.addEventListener('click', showNext);
+    lightboxPrev?.addEventListener('click', showPrev);
+    lightboxFullscreen?.addEventListener('click', toggleFullscreen);
+    lightboxZoomIn?.addEventListener('click', zoomIn);
+    lightboxZoomOut?.addEventListener('click', zoomOut);
+    lightboxZoomReset?.addEventListener('click', resetZoom);
+    
+    // Close on background click (but not on image)
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox || e.target === lightboxImageContainer) {
+        hideLightbox();
+      }
+    });
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox?.classList.contains('flex')) return;
+      
+      if (e.key === 'Escape') hideLightbox();
+      if (e.key === 'ArrowRight') showNext();
+      if (e.key === 'ArrowLeft') showPrev();
+      if (e.key === '+' || e.key === '=') zoomIn();
+      if (e.key === '-' || e.key === '_') zoomOut();
+      if (e.key === '0') resetZoom();
+      if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    });
+
+    // Share functionality
+    const shareBtn = document.getElementById('share-btn');
+    shareBtn?.addEventListener('click', async () => {
+      const shareData = {
+        title: document.title,
+        text: `Check out this property: ${document.title}`,
+        url: window.location.href
+      };
+
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else {
+          // Fallback: copy to clipboard
+          await navigator.clipboard.writeText(window.location.href);
+          alert('Link copied to clipboard!');
+        }
+      } catch (err) {
+        // User cancelled share or clipboard denied
+        if (err instanceof Error && err.name !== 'AbortError') {
+          console.error('Share failed:', err);
+        }
+      }
+    });
+
+    // Print functionality
+    const printBtn = document.getElementById('print-btn');
+    printBtn?.addEventListener('click', () => {
+      window.print();
+    });
+  </script>
+</Base>

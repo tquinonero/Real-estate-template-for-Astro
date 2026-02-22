@@ -1,0 +1,15 @@
+# robots.txt for Estate Real Estate Template
+# https://www.robotstxt.org/
+
+User-agent: *
+Allow: /
+
+# Disallow admin or private areas if any
+# Disallow: /admin/
+# Disallow: /private/
+
+# Sitemap location
+Sitemap: https://yourdomain.com/sitemap-index.xml
+
+# Crawl-delay (optional, adjust as needed)
+# Crawl-delay: 1
