@@ -1,6 +1,6 @@
 # 🏡 Estate - Premium Real Estate Template
 
-A modern, production-ready real estate template built with Astro 5, Tailwind CSS 4, and TypeScript. Features favorites system, property comparison, mortgage calculator, and advanced image gallery.
+A modern, production-ready real estate template built with Astro 5, Tailwind CSS 4, and TypeScript. Features favorites system, property comparison, mortgage calculator, and advanced image gallery. Feel free to contribute! All contributions welcome!
 
 [![Built with Astro](https://astro.badg.es/v2/built-with-astro/tiny.svg)](https://astro.build)
 
